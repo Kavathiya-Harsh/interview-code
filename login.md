@@ -289,121 +289,53 @@ Send the following JSON data through Postman.
 ### File: `server.js`
 
 ```javascript
-const express = require("express");
-const mongoose = require("mongoose");
-const bcrypt = require("bcryptjs");
-require("dotenv").config();
-
-const app = express();
-
-// Middleware
-app.use(express.json());
-
-// MongoDB Connection
-mongoose.connect(process.env.MONGO_URI)
-    .then(() => console.log("MongoDB Connected Successfully"))
-    .catch((error) => console.log("MongoDB Error:", error.message));
-
-// User Schema
 const userSchema = new mongoose.Schema({
-    name: {
-        type: String,
-        required: true,
-        trim: true
-    },
-    email: {
-        type: String,
-        required: true,
-        unique: true,
-        lowercase: true,
-        trim: true
-    },
-    password: {
-        type: String,
-        required: true
+  name: {
+    type: String,
+    required: true,
+  },
+
+  password: {
+    type: String,
+    required: true,
+  }
+});
+const user = mongoose.model("user", userSchema);
+
+const bcrypt = require("bcrypt");
+
+async function loginUser(req, res) {
+  try {
+
+    const {name,password}=req.body;
+
+    const exit = await user.findOne({name:name});
+
+    if(!exit){
+      res.status(404).json({message:"user does not exit"});
     }
-}, {
-    timestamps: true
-});
 
-// User Model
-const User = mongoose.model("User", userSchema);
+    const compare = bcrypt.compare(password,exit.password);
 
-// User Login API
-app.post("/login", async (req, res) => {
-    try {
-        const { email, password } = req.body;
-
-        // Check Required Fields
-        if (!email || !password) {
-            return res.status(400).json({
-                success: false,
-                message: "Email and password are required"
-            });
-        }
-
-        // Email Validation
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-        if (!emailRegex.test(email)) {
-            return res.status(400).json({
-                success: false,
-                message: "Invalid email format"
-            });
-        }
-
-        // Find User
-        const user = await User.findOne({
-            email: email.trim().toLowerCase()
-        });
-
-        if (!user) {
-            return res.status(401).json({
-                success: false,
-                message: "Invalid email or password"
-            });
-        }
-
-        // Compare Password
-        const isPasswordMatch = await bcrypt.compare(
-            password,
-            user.password
-        );
-
-        if (!isPasswordMatch) {
-            return res.status(401).json({
-                success: false,
-                message: "Invalid email or password"
-            });
-        }
-
-        // Login Success
-        return res.status(200).json({
-            success: true,
-            message: "Login Successfully",
-            user: {
-                id: user._id,
-                name: user.name,
-                email: user.email
-            }
-        });
-
-    } catch (error) {
-        console.error("Login Error:", error.message);
-
-        return res.status(500).json({
-            success: false,
-            message: "Internal Server Error"
-        });
+    if(!compare){
+      return res.status(401).json({
+        message:"invalid pass",
+      });
     }
-});
 
-// Start Server
-const PORT = process.env.PORT || 5000;
+    const token = jwt.sign(
+      {id: exit.id},
+      process.env.JWT_SECRET
+    );
 
-app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-});
+    return res.status(201).json({
+      message:"login sucessfull",token
+    });
+  }
+catch (error) {
+    res.status(404).json({ message: "there is error", success:false });
+  }
+}
 ```
 
 ---
