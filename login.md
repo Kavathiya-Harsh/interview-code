@@ -289,53 +289,104 @@ Send the following JSON data through Postman.
 ### File: `server.js`
 
 ```javascript
-const userSchema = new mongoose.Schema({
-  name: {
-    type: String,
-    required: true,
-  },
-
-  password: {
-    type: String,
-    required: true,
-  }
-});
-const user = mongoose.model("user", userSchema);
-
+const express = require("express");
+const mongoose = require("mongoose");
 const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
+require("dotenv").config();
 
+const app = express();
+
+app.use(express.json());
+
+// 1. MongoDB Connection
+mongoose.connect("mongodb://127.0.0.1:27017/myDatabase")
+    .then(() => console.log("MongoDB Connected"))
+    .catch((error) => console.log(error));
+
+
+// 2. User Schema
+const userSchema = new mongoose.Schema({
+
+    name: {
+        type: String,
+        required: true
+    },
+
+    password: {
+        type: String,
+        required: true
+    }
+
+});
+
+const User = mongoose.model("User", userSchema);
+
+
+// 3. Login API
 async function loginUser(req, res) {
-  try {
 
-    const {name,password}=req.body;
+    try {
 
-    const exit = await user.findOne({name:name});
+        // Get data from request body
+        const { name, password } = req.body;
 
-    if(!exit){
-      res.status(404).json({message:"user does not exit"});
+        // Find user
+        const exist = await User.findOne({ name: name });
+
+        // Check user exists
+        if (!exist) {
+            return res.status(404).json({
+                message: "User does not exist"
+            });
+        }
+
+        // Compare password
+        const compare = await bcrypt.compare(
+            password,
+            exist.password
+        );
+
+        // Check password
+        if (!compare) {
+            return res.status(401).json({
+                message: "Invalid password"
+            });
+        }
+
+        // Generate JWT Token
+        const token = jwt.sign(
+            { id: exist._id },
+            process.env.JWT_SECRET,
+            { expiresIn: "1d" }
+        );
+
+        // Success Response
+        return res.status(200).json({
+            message: "Login successfully",
+            token: token
+        });
+
+    } catch (error) {
+
+        return res.status(500).json({
+            message: "Something went wrong",
+            error: error.message
+        });
+
     }
 
-    const compare = bcrypt.compare(password,exit.password);
-
-    if(!compare){
-      return res.status(401).json({
-        message:"invalid pass",
-      });
-    }
-
-    const token = jwt.sign(
-      {id: exit.id},
-      process.env.JWT_SECRET
-    );
-
-    return res.status(201).json({
-      message:"login sucessfull",token
-    });
-  }
-catch (error) {
-    res.status(404).json({ message: "there is error", success:false });
-  }
 }
+
+
+// 4. Login Route
+app.post("/login", loginUser);
+
+
+// 5. Start Server
+app.listen(5000, () => {
+    console.log("Server running on port 5000");
+});
 ```
 
 ---
