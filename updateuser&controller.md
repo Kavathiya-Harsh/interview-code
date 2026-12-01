@@ -137,22 +137,15 @@ The controller contains the business logic for updating a user.
 
 ```javascript
 const updateUser = async (req, res) => {
-    try {
-        const { name, age } = req.query;
 
-        if (!name || age === undefined || age.trim() === "" || !Number.isFinite(Number(age))) {
-            return res.status(400).json({
-                message: "Valid name and age are required"
-            });
-        }
+    try {
+
+        const { name, age } = req.query;
 
         const user = await User.findOneAndUpdate(
             { name: name },
             { age: Number(age) },
-            {
-                new: true,
-                runValidators: true
-            }
+            { new: true }
         );
 
         if (!user) {
@@ -161,16 +154,19 @@ const updateUser = async (req, res) => {
             });
         }
 
-        res.status(200).json({
+        res.json({
             message: "User Updated Successfully",
             user
         });
 
     } catch (error) {
+
         res.status(500).json({
             message: error.message
         });
+
     }
+
 };
 ```
 
