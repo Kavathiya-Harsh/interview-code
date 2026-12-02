@@ -44,60 +44,44 @@ react-stopwatch/
 ### 1. App.jsx
 
 ```jsx
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 
 export default function App() {
 
     const [time, setTime] = useState(0);
     const [running, setRunning] = useState(false);
 
-    const intervalRef = useRef(null);
-
-    // Start and Stop Stopwatch
     useEffect(() => {
 
-        if (running) {
-            intervalRef.current = setInterval(() => {
-                setTime((prev) => prev + 1);
-            }, 1000);
-        }
+        if (!running) return;
 
-        return () => clearInterval(intervalRef.current);
+        const timer = setInterval(() => {
+            setTime(prev => prev + 1);
+        }, 1000);
+
+        return () => clearInterval(timer);
 
     }, [running]);
 
-    // Start
     const start = () => {
         setRunning(true);
     };
 
-    // Stop
     const stop = () => {
         setRunning(false);
     };
 
-    // Reset
     const reset = () => {
         setRunning(false);
         setTime(0);
     };
 
-    // Format time
-    const formatTime = () => {
-
-        const hours = Math.floor(time / 3600);
-        const minutes = Math.floor((time % 3600) / 60);
-        const seconds = time % 60;
-
-        return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
-    };
-
     return (
         <div style={{ textAlign: "center", marginTop: "50px" }}>
 
-            <h1>React Stopwatch</h1>
+            <h1>Stopwatch</h1>
 
-            <h2>{formatTime()}</h2>
+            <h2>{time} Seconds</h2>
 
             <button onClick={start} disabled={running}>
                 Start
