@@ -26,48 +26,43 @@ The Todo List app allows users to add tasks, display them in a list, and delete 
 ### 💻 Code
 
 ```jsx
-import { useState } from "react";
+import React, { useState } from "react";
 
 function App() {
-    const [task, setTask] = useState("");
-    const [todos, setTodos] = useState([]);
+  const [task, setTask] = useState("");
+  const [list, setList] = useState([]);
 
-    function addTodo() {
-        if (task.trim() === "") return;
+  function addTask() {
+    setList([...list, task]);
+    setTask("");
+  }
 
-        setTodos([...todos, task]);
-        setTask("");
-    }
+  function deleteTask(index) {
+    setList(list.filter((item, i) => i !== index));
+  }
 
-    function deleteTodo(index) {
-        setTodos(todos.filter((_, i) => i !== index));
-    }
+  return (
+    <div>
+      <h1>To Do List</h1>
 
-    return (
-        <div>
-            <h1>Todo List</h1>
+      <input
+        value={task}
+        onChange={(e) => setTask(e.target.value)}
+        placeholder="Enter task"
+      />
 
-            <input
-                type="text"
-                placeholder="Enter task"
-                value={task}
-                onChange={(e) => setTask(e.target.value)}
-            />
+      <button onClick={addTask}>Add</button>
 
-            <button onClick={addTodo}>Add</button>
-
-            <ul>
-                {todos.map((todo, index) => (
-                    <li key={index}>
-                        {todo}
-                        <button onClick={() => deleteTodo(index)}>
-                            Delete
-                        </button>
-                    </li>
-                ))}
-            </ul>
+      {list.map((item, index) => (
+        <div key={index}>
+          {item}
+          <button onClick={() => deleteTask(index)}>
+            Delete
+          </button>
         </div>
-    );
+      ))}
+    </div>
+  );
 }
 
 export default App;
