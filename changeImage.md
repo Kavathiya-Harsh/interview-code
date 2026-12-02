@@ -87,59 +87,40 @@ npm run dev
 import React, { useState } from "react";
 
 export default function App() {
+
     const [image, setImage] = useState("");
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState("");
 
-    async function getDogImage() {
+    const getDogImage = async () => {
+
         try {
-            setLoading(true);
-            setError("");
-
             const response = await fetch(
                 "https://dog.ceo/api/breeds/image/random"
             );
 
-            if (!response.ok) {
-                throw new Error("Failed to fetch dog image");
-            }
-
             const data = await response.json();
-
-            if (data.status !== "success") {
-                throw new Error("Unable to get dog image");
-            }
 
             setImage(data.message);
 
         } catch (error) {
-            setError(error.message);
             console.log("Error:", error);
-
-        } finally {
-            setLoading(false);
         }
-    }
+    };
 
     return (
         <div>
+
             <h1>🐶 Random Dog Image Generator</h1>
 
-            <button onClick={getDogImage} disabled={loading}>
-                {loading ? "Loading..." : "Change Image"}
+            <button onClick={getDogImage}>
+                Change Image
             </button>
 
             <br /><br />
 
-            {error && <p>{error}</p>}
-
             {image && (
-                <img
-                    src={image}
-                    alt="Random Dog"
-                    width="300"
-                />
+                <img src={image} alt="Random Dog" width="300" />
             )}
+
         </div>
     );
 }
