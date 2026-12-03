@@ -33,7 +33,7 @@ const employees = [
 
 const frequency = employees.reduce((acc, employee) => {
 
-    const department = employee.department;
+    const department = employees.department;
 
     acc[department] = (acc[department] || 0) + 1;
 
