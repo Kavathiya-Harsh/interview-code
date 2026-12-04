@@ -43,77 +43,30 @@ dark-light-mode/
 
 ```jsx
 import React, { useState } from "react";
-import "./App.css";
 
 export default function App() {
 
-    const [darkMode, setDarkMode] = useState(false);
-
-    function toggleTheme() {
-        setDarkMode(!darkMode);
-    }
+    const [dark, setDark] = useState(false);
 
     return (
-        <div className={darkMode ? "container dark" : "container light"}>
+        <div style={{
+            backgroundColor: dark ? "black" : "white",
+            color: dark ? "white" : "black",
+            height: "100vh",
+            textAlign: "center",
+            paddingTop: "100px"
+        }}>
 
-            <h1>
-                {darkMode ? "Dark Mode" : "Light Mode"}
-            </h1>
+            <h1>{dark ? "Dark Mode" : "Light Mode"}</h1>
 
-            <p>
-                Welcome to React Dark and Light Mode!
-            </p>
+            <p>Welcome to React!</p>
 
-            <button onClick={toggleTheme}>
-                {darkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
+            <button onClick={() => setDark(!dark)}>
+                {dark ? "Light Mode" : "Dark Mode"}
             </button>
 
         </div>
     );
-}
-```
-
-## 2️⃣ App.css – Styling
-
-```css
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-.container {
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 20px;
-    transition: 0.3s ease;
-}
-
-.light {
-    background-color: white;
-    color: black;
-}
-
-.dark {
-    background-color: #121212;
-    color: white;
-}
-
-button {
-    padding: 12px 20px;
-    border: none;
-    border-radius: 6px;
-    background-color: #007bff;
-    color: white;
-    font-size: 16px;
-    cursor: pointer;
-}
-
-button:hover {
-    background-color: #0056b3;
 }
 ```
 
